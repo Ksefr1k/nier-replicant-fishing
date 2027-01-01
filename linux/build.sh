@@ -9,7 +9,7 @@ compile() {
 compile -main:Checks tests/Checks.cs -out:build/checks-linux.exe
 mono build/checks-linux.exe
 compile -target:winexe -win32icon:assets/Fishing.ico -out:"$out/NieR-Fishing.exe"
-cp assets/Fishing.ico linux/start.sh linux/README.md "$out/"
+cp linux/Fishing.ico linux/start.sh linux/README.md "$out/"
 chmod +x "$out/start.sh"
 if [ "${1:-}" = --test ]; then
     compile -main:LinuxTest linux/Smoke.cs -out:"$out/smoke.exe"
