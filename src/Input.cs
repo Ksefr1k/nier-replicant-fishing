@@ -199,6 +199,7 @@ partial class Fishing
             timer.Dispose();
             SafeRelease();
             screen.Dispose();
+            if (appIcon != null) appIcon.Dispose();
             if (scaled != null)
                 scaled.Dispose();
         }
@@ -385,4 +386,5 @@ partial class Fishing
 
     static bool single;
 }
+
 

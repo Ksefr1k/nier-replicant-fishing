@@ -1,6 +1,6 @@
-# NieR Fishing
+# <img src="assets/Fishing.png" width="48" alt=""> NieR Fishing
 
-**[Скачать для Windows x64 / Download for Windows x64](https://github.com/Ksefr1k/nier-replicant-fishing/releases/tag/v6.0.0-beta.1)** · [English](#english) · [Сообщить об ошибке / Report an issue](https://github.com/Ksefr1k/nier-replicant-fishing/issues)
+**[Скачать для Windows x64 / Download for Windows x64](https://github.com/Ksefr1k/nier-replicant-fishing/releases/tag/v6.0.0-beta.2)** · [English](#english) · [Сообщить об ошибке / Report an issue](https://github.com/Ksefr1k/nier-replicant-fishing/issues)
 
 Помощник для рыбалки в NieR Replicant ver.1.22474487139… на ПК. Выбирает наживку, следит за поплавком, подсекает и закрывает окно результата. В режиме автовываживания управляет S, A и D по всплеску и шкале рыбы.
 
@@ -52,8 +52,9 @@ Tested on recorded frames, still images and simulated gauge changes. Full real-t
 
 ## Сборка / Build
 
-Windows 10/11 x64, .NET Framework 4.8. Run **build.cmd** from the source directory. It uses the Windows .NET Framework compiler, runs synthetic tests without sending keys and creates build/NieR-Fishing.exe. No NuGet packages required.
+Windows 10/11 x64, .NET Framework 4.8. Run **build.cmd** from the source directory. It uses the Windows .NET Framework compiler, runs synthetic tests without sending keys and creates build/NieR-Fishing.exe. No NuGet packages required. The Windows icon includes ten sizes from 16 to 256 px. To regenerate it, compile assets/Artwork.cs separately with the same compiler and run the resulting program from the repository root.
 
 For bug reports include resolution, bait row, hook mode and the last action shown. Crop private information out of any screenshots.
 
 Unofficial fan project. No game assets included. NieR and related marks belong to their respective owners.
+

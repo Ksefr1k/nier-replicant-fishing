@@ -10,5 +10,6 @@ if not exist build mkdir build
 set "opts=/nologo /unsafe /optimize /platform:x64 /codepage:65001 /warnaserror"
 "%compiler%" %opts% /out:build\Checks.exe /main:Checks src\*.cs tests\Checks.cs || exit /b 1
 build\Checks.exe || exit /b 1
-"%compiler%" %opts% /target:winexe /out:build\NieR-Fishing.exe src\*.cs || exit /b 1
+"%compiler%" %opts% /target:winexe /win32icon:assets\Fishing.ico /out:build\NieR-Fishing.exe src\*.cs || exit /b 1
 echo Built build\NieR-Fishing.exe
+

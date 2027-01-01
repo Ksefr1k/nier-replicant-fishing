@@ -11,6 +11,7 @@ using System.Collections.Generic;
 
 partial class Fishing : Form
 {
+    readonly Icon appIcon;
     readonly Session run = new Session();
     readonly Stopwatch clock = Stopwatch.StartNew();
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
@@ -98,6 +99,8 @@ partial class Fishing : Form
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
         AutoScaleMode = AutoScaleMode.None;
+        appIcon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        if (appIcon != null) Icon = appIcon;
         Text = "Рыбалка   /   NieR Replicant    •    6.0 beta";
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -447,4 +450,5 @@ partial class Fishing : Form
         }
     }
 }
+
 
