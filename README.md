@@ -1,6 +1,6 @@
-﻿# <img src="assets/Fishing.png" width="48" alt=""> NieR Fishing
+# <img src="assets/Fishing.png" width="48" alt=""> NieR Fishing
 
-**[Скачать для Windows x64 / Download for Windows x64](https://github.com/Ksefr1k/nier-replicant-fishing/releases/latest)** · [English](#english) · [Сообщить об ошибке / Report an issue](https://github.com/Ksefr1k/nier-replicant-fishing/issues)
+**[Скачать для Windows x64 / Download for Windows x64](https://github.com/Ksefr1k/nier-replicant-fishing/releases/tag/v6.0.0-beta.4)** · [English](#english) · [Сообщить об ошибке / Report an issue](https://github.com/Ksefr1k/nier-replicant-fishing/issues)
 
 Помощник для рыбалки в NieR Replicant ver.1.22474487139… на ПК. Выбирает наживку, следит за поплавком, подсекает и закрывает окно результата. В режиме автовываживания управляет S, A и D по всплеску и шкале рыбы.
 
