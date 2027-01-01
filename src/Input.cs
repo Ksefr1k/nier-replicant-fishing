@@ -8,6 +8,7 @@ using System.IO;
 
 partial class Fishing
 {
+#if !LINUX
     [DllImport("user32.dll")]
     static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")]
@@ -60,12 +61,14 @@ partial class Fishing
     {
         return GetAsyncKeyState(key) < 0;
     }
+#endif
 
     bool Quit()
     {
         return game != GetForegroundWindow() || Down(120) || Down(27) || (!prev8 && Down(119));
     }
 
+#if !LINUX
     void Send(int k, bool release)
     {
         var i = new Input
@@ -77,6 +80,7 @@ partial class Fishing
         if (SendInput(1, new[] { i }, Marshal.SizeOf(typeof(Input))) != 1)
             throw new Exception("Windows не приняла нажатие");
     }
+#endif
 
     void Hold(int k, int duration, int second = 0)
     {
@@ -268,6 +272,13 @@ partial class Fishing
     {
         countdown = 0;
         game = GetForegroundWindow();
+#if LINUX
+        if (!IsGame(game))
+        {
+            run.Stop("Перейди в NieR Replicant и нажми F8");
+            return;
+        }
+#else
         int pid;
         GetWindowThreadProcessId(game, out pid);
         using (Process p = Process.GetProcessById(pid))
@@ -279,6 +290,7 @@ partial class Fishing
                 return;
             }
         }
+#endif
 
         run.autoReel = choice[6] != 1;
         run.returnToShore = choice[6] == 0;
@@ -378,7 +390,11 @@ partial class Fishing
     [STAThread]
     static void Main()
     {
+#if LINUX
+        if (!OpenDesktop()) return;
+#else
         SetProcessDPIAware();
+#endif
         Application.EnableVisualStyles();
         using (Mutex mutex = new Mutex(true, "Local\\NieRFishing5", out single))
         {

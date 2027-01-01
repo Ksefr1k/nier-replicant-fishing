@@ -96,12 +96,21 @@ partial class Fishing : Form
     long countdown, nextPaint;
     IntPtr game;
     bool prev8, prev7;
+#if LINUX
+    readonly string prefs = LinuxPrefs();
+#else
     readonly string prefs = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fishing-v6.ini");
+#endif
     Fishing()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
         AutoScaleMode = AutoScaleMode.None;
+#if LINUX
+        string iconFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fishing.ico");
+        if (File.Exists(iconFile)) appIcon = new Icon(iconFile, 32, 32);
+#else
         appIcon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+#endif
         if (appIcon != null) Icon = appIcon;
         Text = "Рыбалка   /   NieR Replicant    •    6.0 beta 4";
         FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -230,6 +239,7 @@ partial class Fishing : Form
 
     const int card = 0x172330, fg = 0xEDF5FC, muted = 0xACC1CE, mint = 0x66E2C7, field = 0x223447, hover = 0x304B60;
     bool advanced, english = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "ru";
+#if !LINUX
     [DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
     protected override void OnHandleCreated(EventArgs e)
@@ -238,7 +248,7 @@ partial class Fishing : Form
         int on = 1;
         DwmSetWindowAttribute(Handle, 20, ref on, 4);
     }
-
+#endif
     readonly Rectangle language = new Rectangle(338, 19, 100, 34);
     readonly Rectangle page = new Rectangle(42, 523, 300, 47);
     bool VisibleField(int i)

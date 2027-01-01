@@ -1,0 +1,22 @@
+name: Linux X11
+on:
+  push:
+    branches: [main, linux-x11]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends mono-devel libgdiplus libxtst6 xvfb xauth fonts-dejavu-core
+      - run: sh linux/build.sh --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x11
+          path: build/NieR-Fishing-linux-x11.tar.gz
+          if-no-files-found: error
