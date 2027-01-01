@@ -21,12 +21,17 @@ enum Act
     Down,
     Accept,
     Strike,
-    Dismiss
+    Dismiss,
+    Forward
 }
 
 class Session
 {
     public bool autoReel = true;
+    public bool returnToShore = true;
+    bool fought, recovering;
+    long hudSince = -1;
+    int steps;
     public int side;
     Reel reel;
     long barSeen;
@@ -43,7 +48,9 @@ class Session
     public Tracker tracker;
     public long next, castTime, sessionStart;
     long since, changed, previousNav;
+    public int dismissAttempt;
     int tries, priorRow, reads, nav, closed, readyFrames;
+    long lastPanel;
     bool counted, reported, armedMenu, hooked;
     int rejected, rechecks;
     public bool Active
@@ -74,6 +81,8 @@ class Session
         barFrames = side = 0;
         reel = null;
         reported = counted = hooked = false;
+        steps = 0;
+        fought = recovering = false;
         sessionStart = t;
         rejected = casts = hits = streak = attempts = 0;
         lastStrike = "—";
@@ -103,6 +112,8 @@ class Session
             return;
         }
 
+        recovering = false;
+        hudSince = -1;
         tries = priorRow = reads = nav = readyFrames = 0;
         previousNav = -1000;
         armedMenu = false;
@@ -118,6 +129,32 @@ class Session
         }
 
         Open(t, prompt ? 70 : 240);
+        recovering = Active && !prompt && autoReel && returnToShore && (fought || counted);
+        fought = false;
+    }
+
+    // Only after a verified fight or catch. Wait for walking controls to
+    // return, then recheck the prompt between bounded forward taps.
+    Act Approach(Bitmap b, long t, bool ready)
+    {
+        if (ready || !Vision.WalkingHud(b) || FightVision.Gauge(b) >= 0)
+        {
+            hudSince = -1;
+            return Act.None;
+        }
+        if (hudSince < 0) hudSince = t;
+        if (t - hudSince < 350) return Act.None;
+        if (steps >= 4)
+        {
+            Stop("Подойди к воде и нажми F8");
+            return Act.None;
+        }
+        steps++;
+        hudSince = -1;
+        status = "Возвращаюсь к берегу";
+        Log("Шаг к берегу   /   " + steps);
+        next = t + 240;
+        return Act.Forward;
     }
 
     public Act Step(Bitmap b, long t, bool manual = false)
@@ -128,6 +165,8 @@ class Session
         int panel = Vision.Report(b);
         if (panel != 0)
         {
+            lastPanel = t;
+            hudSince = -1;
             barFrames = side = 0;
             reel = null;
             if (!reported)
@@ -151,13 +190,14 @@ class Session
                 return Act.None;
             }
 
-            if (++closed > 12)
+            if (++closed > 18)
             {
                 Stop("Проверь клавишу закрытия");
                 return Act.None;
             }
 
-            next = t + 300;
+            dismissAttempt = closed;
+            next = t + (closed <= 5 ? 300 : 620);
             return Act.Dismiss;
         }
 
@@ -165,7 +205,7 @@ class Session
         readyFrames = ready ? readyFrames + 1 : 0;
         if (phase == Phase.Close)
         {
-            if (readyFrames >= 2 || age > 850)
+            if (readyFrames >= 2 || t - lastPanel > 850)
             {
                 Finish(t, ready);
                 return Act.None;
@@ -186,7 +226,7 @@ class Session
                     return Act.None;
                 }
 
-                if (tries == 0 && age > 3500)
+                if (tries == 0 && age > (recovering ? 5500 : 3500))
                 {
                     Stop("Открой меню наживки и нажми F8");
                     return Act.None;
@@ -194,11 +234,15 @@ class Session
 
                 if (tries == 0 && readyFrames >= 2)
                 {
+                    recovering = false;
                     tries++;
                     changed = t;
                     next = t + 70;
                     return Act.Fish;
                 }
+
+                if (tries == 0 && recovering)
+                    return Approach(b, t, ready);
 
                 if (tries > 0 && t - changed > 2200)
                 {
@@ -256,6 +300,8 @@ class Session
                 return row < target ? Act.Down : Act.Up;
             }
 
+            fought = recovering = false;
+            steps = 0;
             rechecks = 0;
             counted = reported = hooked = false;
             tracker = new Tracker();
@@ -276,6 +322,7 @@ class Session
                     return Act.None;
                 if (phase != Phase.Fight)
                 {
+                    fought = true;
                     reel = new Reel();
                     Go(Phase.Fight, "Вываживание", t);
                     Log("Появилась шкала рыбы");
@@ -293,12 +340,13 @@ class Session
 
             if (phase == Phase.Fight)
             {
-                if (t - barSeen < 100)
+                if (t - barSeen < 170)
                     return Act.None;
                 side = 0;
                 reel = null;
                 rechecks = 1;
                 Go(Phase.Wait, "Проверяю улов", t);
+                return Act.None;
             }
 
             barFrames = 0;
@@ -314,11 +362,17 @@ class Session
 
             if (phase == Phase.Wait)
             {
+                if (fought && returnToShore && age > 3000 && !ready &&
+                    Vision.WalkingHud(b) && Vision.Bait(b) == 0)
+                {
+                    Finish(t, false);
+                    return Act.None;
+                }
                 if (age > 1400 && rechecks < 1)
                 {
                     if (tracker == null)
                         tracker = new Tracker();
-                    tracker.Update(b, t, style);
+                    tracker.Update(b, t, style, target);
                     if (tracker.armed)
                     {
                         rechecks++;
@@ -351,7 +405,7 @@ class Session
                 return Act.None;
             }
 
-            string reason = manual ? "Вручную" : tracker.Update(b, t, style);
+            string reason = manual ? "Вручную" : tracker.Update(b, t, style, target);
             if (reason != null)
             {
                 barFrames = 0;
@@ -368,6 +422,7 @@ class Session
             if (phase == Phase.Cast && tracker.armed)
             {
                 rejected = 0;
+                if (tracker.earlyOnSand) Log("Песок   /   первый рывок");
                 Go(Phase.Track, "Слежу за поплавком", t);
             }
             else if (phase == Phase.Cast && age > 15000)

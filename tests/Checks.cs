@@ -94,7 +94,7 @@ class Checks
             Check(s.side == 0, "straight");
             s.Step(middle, 1350);
             Check(s.side != 0, "change angle on stalled gauge");
-            s.Step(blank, 1460);
+            s.Step(blank, 1540);
             Check(s.phase == Phase.Wait && s.side == 0, "release when gone");
             s.Stop("stop");
             Check(!s.Active, "stop");
@@ -107,6 +107,100 @@ class Checks
             s.Step(left, 310);
             s.Step(left, 181000);
             Check(!s.Active, "timeout");
+            using (Bitmap low = Scene(4, 540))
+            using (Bitmap item = new Bitmap(1920,1080))
+            {
+                Check(FightVision.Gauge(low) == 4, "four pixels of stamina");
+                s = Hook(blank, true);
+                s.Step(left, 250);
+                s.Step(left, 310);
+                for (int t = 400; t < 15600; t += 250)
+                {
+                    s.Step(low, t);
+                    Check(s.phase == Phase.Fight, "stay engaged at low stamina");
+                }
+                using (Graphics canvas = Graphics.FromImage(item))
+                {
+                    canvas.Clear(Color.Gray);
+                    canvas.FillRectangle(Brushes.Black, 0, 435, 1920, 205);
+                    canvas.FillRectangle(Brushes.White, 820, 492, 280, 20);
+                    canvas.FillRectangle(Brushes.White, 760, 561, 400, 23);
+                    canvas.FillEllipse(Brushes.White, 1690, 551, 52, 52);
+                }
+                Check(Vision.Report(item)==1, "long item message");
+                Check(s.Step(item,16000)==Act.None && s.phase==Phase.Close, "release on loot");
+                Check(s.Step(item,16100)==Act.Dismiss, "dismiss loot");
+                s.Step(item,17000);
+                s.Step(blank,17400);
+                Check(s.phase==Phase.Close, "wait through brief occlusion");
+                Check(s.Step(item,17600)==Act.Dismiss, "retry after occlusion");
+                s.Step(blank,18600);
+                Check(s.phase==Phase.Open && s.hits==0, "resume without counting junk");
+            }
+            using (var hud = new Bitmap(1920,1080))
+            {
+                using (var g = Graphics.FromImage(hud))
+                {
+                    g.Clear(Color.Gray);
+                    g.FillRectangle(Brushes.Black,1650,833,165,3);
+                    g.FillRectangle(Brushes.Black,1650,1023,165,3);
+                    g.FillEllipse(Brushes.White,1738,923,12,12);
+                }
+                Check(Vision.WalkingHud(hud) && !Vision.WalkingHud(blank), "walking HUD");
+                s = new Session();
+                s.Begin(0);
+                for (int t = 0; t < 3700; t += 250)
+                    Check(s.Step(hud,t) == Act.None, "never walk on startup");
+
+                for (int mode = 0; mode < 4; mode++)
+                {
+                    s = Hook(blank, true);
+                    s.returnToShore = mode != 2;
+                    s.Step(left,260);
+                    s.Step(left,300);
+                    s.Step(blank,600);
+                    int steps = 0;
+                    for (int t = 700; t < 12000; t += 100)
+                    {
+                        if (s.Step(mode == 3 ? blank : hud,t) == Act.Forward)
+                        {
+                            steps++;
+                            if (mode == 1) s.Stop("stop");
+                        }
+                    }
+                    Check(steps == (mode == 0 ? 4 : mode == 1 ? 1 : 0), "bounded recovery " + mode);
+                    if (mode < 2) Check(!s.Active, "stop after recovery");
+                }
+            }
+
+            using (var sand = new Bitmap(1920,1080))
+            {
+                using (var g = Graphics.FromImage(sand))
+                {
+                    g.Clear(Color.Tan);
+                    g.FillEllipse(Brushes.Red,1163,667,6,6);
+                }
+                var lure = new Tracker();
+                var sardine = new Tracker();
+                var strong = new Tracker();
+                for (int t = 0; t <= 600; t += 50)
+                {
+                    Check(lure.Update(sand,t,3,3) == null, "stable float");
+                    sardine.Update(sand,t,3,5);
+                    strong.Update(sand,t,1,3);
+                }
+                Check(lure.earlyOnSand && !sardine.earlyOnSand && !strong.earlyOnSand, "sand lure only");
+                using (var g = Graphics.FromImage(sand))
+                {
+                    g.Clear(Color.Tan);
+                    g.FillEllipse(Brushes.Red,1163,671,6,6);
+                }
+                Check(lure.Update(sand,650,3,3) != null, "early desert bite");
+                Check(sardine.Update(sand,650,3,5) == null, "other bait waits");
+                Check(strong.Update(sand,650,1,3) == null, "explicit strong timing");
+                Check(!Vision.Sand(left,new PointF(1166,670)), "normal water");
+            }
+
             var r = new Reel();
             for (int i = 0; i < 80; i++)
                 Check(r.Update(500 - i * 4, 0, i * 60) == 0, "keep productive angle");

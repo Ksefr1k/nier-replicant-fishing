@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -225,6 +225,9 @@ partial class Fishing
         }[choice[3]];
         switch (action)
         {
+            case Act.Forward:
+                Hold(87, 90);
+                break;
             case Act.Fish:
                 Hold(cast, 47);
                 break;
@@ -238,7 +241,12 @@ partial class Fishing
                 Hold(13, 44);
                 break;
             case Act.Dismiss:
-                Hold(new[] { 13, 70, 32 }[choice[4]], 120);
+                // Respect custom bindings first. Once the same panel persists,
+                // alternate Enter and F only while it is still visible.
+                int dismiss = new[] { 13, 70, 32 }[choice[4]];
+                if (run.dismissAttempt >= 4 && run.dismissAttempt % 2 == 0)
+                    dismiss = dismiss == 13 ? 70 : 13;
+                Hold(dismiss, 120);
                 break;
             case Act.Strike:
                 int k = new[]
@@ -272,7 +280,8 @@ partial class Fishing
             }
         }
 
-        run.autoReel = choice[6] == 0;
+        run.autoReel = choice[6] != 1;
+        run.returnToShore = choice[6] == 0;
         run.target = choice[0] + 1;
         run.style = choice[1];
         run.Begin(t);

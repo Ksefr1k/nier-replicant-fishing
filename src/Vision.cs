@@ -57,6 +57,37 @@ static class Vision
         return best - second >= 6 ? row : -1;
     }
 
+    // Look for both ragged minimap borders and the player marker. The
+    // minimap is hidden while reeling, in menus and during the catch animation.
+    public static bool WalkingHud(Bitmap b)
+    {
+        int top = 0, bottom = 0;
+        for (int x = 1660; x < 1812; x += 4)
+        {
+            int a = 255, z = 255;
+            for (int j = -3; j <= 3; j++)
+            {
+                a = Math.Min(a, b.GetPixel(x, 834 + j).G);
+                z = Math.Min(z, b.GetPixel(x, 1024 + j).G);
+            }
+            if (a < 51 && b.GetPixel(x, 847).G > a + 15) top++;
+            if (z < 51 && b.GetPixel(x, 1011).G > z + 15) bottom++;
+        }
+        return top >= 23 && bottom >= 23 && Ink(b, 1726, 911, 39, 38, true) >= 5;
+    }
+
+    public static bool Sand(Bitmap b, PointF p)
+    {
+        int warm = 0;
+        for (int dy = -36; dy <= 36; dy += 18)
+            for (int dx = -54; dx <= 54; dx += 18)
+            {
+                Color c = b.GetPixel((int)p.X + dx, (int)p.Y + dy);
+                if (c.G > 95 && c.R > c.G + 12 && c.G > c.B + 14) warm++;
+            }
+        return warm >= 26;
+    }
+
     public static bool Ready(Bitmap b)
     {
         int white = 0;
@@ -78,7 +109,12 @@ static class Vision
         for (int x = 180; x <= 1700; x += 80)
             if (Mean(b, x, 466, 56, 135) < 25)
                 dark++;
-        if (dark < 18)
+        // Long item names brighten the middle of the band. Check the
+        // margins separately so the text does not hide a valid result.
+        if (dark < 18 && (dark < 12 ||
+            Mean(b, 185, 460, 365, 155) > 31 ||
+            Mean(b, 1370, 460, 285, 155) > 31 ||
+            Ink(b, 1670, 535, 90, 100, true) < 45))
             return 0;
         if (Mean(b, 220, 474, 400, 125) > 82 || Mean(b, 1280, 473, 290, 130) > 82)
             return 0;
@@ -174,7 +210,8 @@ sealed class Tracker
     long start = -1, lost = -1, lastSeen;
     int samples, bends;
     float baseY, baseArea, baseRod;
-    public string Update(Bitmap b, long now, int style)
+    public bool earlyOnSand { get; private set; }
+    public string Update(Bitmap b, long now, int style, int baitRow = 3)
     {
         PointF p = Vision.FloatAt(b, last, out area);
         rod = Vision.Rod(b);
@@ -201,6 +238,7 @@ sealed class Tracker
             if (now - start >= 330 && samples >= 4)
             {
                 armed = true;
+                earlyOnSand = style == 3 && baitRow == 3 && Vision.Sand(b, p);
                 baseY = p.Y;
                 baseArea /= samples;
                 baseRod /= samples;
@@ -210,6 +248,7 @@ sealed class Tracker
             return null;
         }
 
+        if (style == 3) style = earlyOnSand ? 0 : 1;
         bool bent = baseRod >= 7 && rod <= baseRod * 0.42;
         bends = bent ? bends + 1 : 0;
         if (!p.IsEmpty)

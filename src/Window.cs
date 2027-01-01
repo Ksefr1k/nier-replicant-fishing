@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -19,7 +19,7 @@ partial class Fishing : Form
     readonly int[] choice =
     {
         2,
-        1,
+        3,
         0,
         0,
         0,
@@ -42,7 +42,8 @@ partial class Fishing : Form
         {
             "Первый рывок",
             "Сильная поклёвка",
-            "Только погружение"
+            "Только погружение",
+            "Авто · по месту и наживке"
         },
         new[]
         {
@@ -75,8 +76,9 @@ partial class Fishing : Form
         },
         new[]
         {
-            "Автовываживание · S / A / D",
-            "Только подсечка"
+            "Вываживание + возврат к воде",
+            "Только подсечка",
+            "Автовываживание · S / A / D"
         }
     };
     readonly Rectangle[] fields =
@@ -101,7 +103,7 @@ partial class Fishing : Form
         AutoScaleMode = AutoScaleMode.None;
         appIcon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         if (appIcon != null) Icon = appIcon;
-        Text = "Рыбалка   /   NieR Replicant    •    6.0 beta";
+        Text = "Рыбалка   /   NieR Replicant    •    6.0 beta 4";
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
@@ -117,6 +119,8 @@ partial class Fishing : Form
                     choice[i] = v;
             }
 
+            // Upgrade the old default lure preset. Preserve later explicit overrides.
+            if (lines.Length < 10 && choice[0] == 2 && choice[1] == 1) choice[1] = 3;
             run.limit = Math.Max(1, Math.Min(999, int.Parse(lines[7])));
             if (lines.Length > 8)
                 english = lines[8] == "en";
@@ -140,6 +144,7 @@ partial class Fishing : Form
                 lines.Add(i.ToString());
             lines.Add(run.limit.ToString());
             lines.Add(english ? "en" : "ru");
+            lines.Add("beta4");
             File.WriteAllLines(prefs, lines.ToArray());
         }
         catch
@@ -218,7 +223,7 @@ partial class Fishing : Form
 
         using (var b = new SolidBrush(Col(0xFF916A)))
             g.FillEllipse(b, 662, 100, 10, 13);
-        Txt(g, "NIER  REPLICANT     /     6.0 BETA", 31, 14, 310, 24, 12, 0x93CBC9, true);
+        Txt(g, "NIER  REPLICANT     /     6.0 BETA 4", 31, 14, 310, 24, 12, 0x93CBC9, true);
         Txt(g, "Рыбалка", 28, 34, 350, 52, 37, fg, true);
         Txt(g, "Заброс, подсечка и вываживание", 31, 87, 366, 24, 15, 0xD6EAEC);
     }
@@ -263,7 +268,7 @@ partial class Fishing : Form
         if (advanced)
             Txt(g, "Закрытие", 200, 318, 142, 30, 14, muted, true);
         Txt(g, advanced ? "Удержание при подсечке" : "После подсечки", 41, 419, 300, 30, 14, muted, true);
-        Txt(g, advanced ? "Зацепить рыбу в момент поклёвки" : new[] { "Для волосозуба (Sandfish) и марлина", "Для обычной рыбы", "Если изгиб удочки не виден" }[choice[1]], 42, advanced ? 494 : 393, 300, 22, 12, mint);
+        Txt(g, advanced ? "Зацепить рыбу в момент поклёвки" : new[] { "Для волосозуба (Sandfish) и марлина", "Для обычной рыбы", "Если изгиб удочки не виден", "На песке со строкой 3 — первый рывок" }[choice[1]], 42, advanced ? 494 : 393, 300, 22, 12, mint);
         for (int i = 0; i < fields.Length; i++)
         {
             if (!VisibleField(i))
@@ -371,7 +376,7 @@ partial class Fishing : Form
         if (i == 10)
         {
             english = e.X >= 388;
-            Text = Translate("Рыбалка   /   NieR Replicant    •    6.0 beta");
+            Text = Translate("Рыбалка   /   NieR Replicant    •    6.0 beta 4");
             Store();
             return;
         }

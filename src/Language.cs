@@ -5,6 +5,15 @@ partial class Fishing
     static readonly Dictionary<string, string> translations = new Dictionary<string, string>
     {
         {
+            "Авто · по месту и наживке", "Auto · location and bait"
+        },
+        { "На песке со строкой 3 — первый рывок", "First nibble on sand with row 3" },
+        { "Вываживание + возврат к воде", "Auto reel + return to shore" },
+        { "Возвращаюсь к берегу", "Returning to shore" },
+        { "Шаг к берегу", "Step toward shore" },
+        { "Подойди к воде и нажми F8", "Move closer to the water and press F8" },
+        { "Песок   /   первый рывок", "Sand   /   first nibble" },
+        {
             "1   Пескожил",
             "1   Lugworm"
         },
@@ -293,8 +302,8 @@ partial class Fishing
             "Checking catch"
         },
         {
-            "Рыбалка   /   NieR Replicant    •    6.0 beta",
-            "Fishing   /   NieR Replicant    •    6.0 beta"
+            "Рыбалка   /   NieR Replicant    •    6.0 beta 4",
+            "Fishing   /   NieR Replicant    •    6.0 beta 4"
         },
         {
             "Рыбалка уже запущена",
