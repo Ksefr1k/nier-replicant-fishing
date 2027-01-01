@@ -1,0 +1,6 @@
+build/
+*.ini
+*.pdb
+*.exe
+*.zip
+.vs/
