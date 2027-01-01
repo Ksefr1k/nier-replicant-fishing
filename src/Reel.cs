@@ -9,13 +9,13 @@ static class FightVision
     public static unsafe int Gauge(Bitmap image)
     {
         var box = new Rectangle(570, 990, 752, 52);
-        var data = image.LockBits(box, ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
+        var data = image.LockBits(new Rectangle(0, 0, image.Width, image.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
         try
         {
             int best = -1, thinRows = 0, thinWidth = 0;
             for (int y = 15; y <= 35; y++)
             {
-                byte* line = (byte*)data.Scan0 + y * data.Stride;
+                byte* line = (byte*)data.Scan0 + box.Y * data.Stride + box.X * 4 + y * data.Stride;
                 int blue = 0, start = -1, end = 0, rail = 0;
                 for (int x = 18; x < 736; x += 3)
                 {
@@ -61,7 +61,7 @@ static class FightVision
     public static unsafe int Splash(Bitmap image)
     {
         var box = new Rectangle(120, 105, 1680, 555);
-        var d = image.LockBits(box, ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
+        var d = image.LockBits(new Rectangle(0, 0, image.Width, image.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
         try
         {
             // On sand, the ring can sit below the normal water search area.
@@ -73,7 +73,7 @@ static class FightVision
                     int score = 0;
                     for (int j = -32; j <= 32; j += 8)
                     {
-                        byte* row = (byte*)d.Scan0 + (y + j) * d.Stride;
+                        byte* row = (byte*)d.Scan0 + box.Y * d.Stride + box.X * 4 + (y + j) * d.Stride;
                         int rim = (row[(x - 80) * 4 + 1] + row[(x + 80) * 4 + 1]) / 2;
                         for (int i = -40; i <= 40; i += 8)
                         {
@@ -100,7 +100,7 @@ static class FightVision
                     int count = 0;
                     for (int j = -36; j <= 36; j += 5)
                     {
-                        byte* row = (byte*)d.Scan0 + (y + j) * d.Stride;
+                        byte* row = (byte*)d.Scan0 + box.Y * d.Stride + box.X * 4 + (y + j) * d.Stride;
                         for (int i = -48; i <= 48; i += 5)
                         {
                             byte* p = row + (x + i) * 4;

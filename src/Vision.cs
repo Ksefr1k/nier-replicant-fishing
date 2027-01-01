@@ -153,7 +153,7 @@ static class Vision
         int cx = last.IsEmpty ? 1166 : (int)last.X, cy = last.IsEmpty ? 670 : (int)last.Y;
         int radius = last.IsEmpty ? 148 : 32;
         Rectangle box = Rectangle.Intersect(new Rectangle(cx - radius, cy - radius, 2 * radius, 2 * radius), new Rectangle(980, 435, 490, 425));
-        BitmapData d = b.LockBits(box, ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
+        BitmapData d = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
         try
         {
             int best = 0;
@@ -161,7 +161,7 @@ static class Vision
             PointF pos = PointF.Empty;
             for (int y = 4; y < box.Height - 4; y++)
             {
-                byte* l = (byte*)d.Scan0 + y * d.Stride;
+                byte* l = (byte*)d.Scan0 + box.Y * d.Stride + box.X * 4 + y * d.Stride;
                 for (int x = 4; x < box.Width - 4; x++)
                 {
                     byte* p = l + x * 4;

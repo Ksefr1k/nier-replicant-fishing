@@ -87,7 +87,7 @@ class Checks
             s.Step(right, 320);
             s.Step(right, 480);
             s.Step(right, 600);
-            Check(s.side == -1, "right fish needs A");
+            Check(s.side == -1, "right fish needs A: " + s.status + " splash=" + FightVision.Splash(right) + " gauge=" + FightVision.Gauge(right));
             s.Step(middle, 640);
             s.Step(middle, 700);
             s.Step(middle, 900);
